@@ -115,6 +115,20 @@ jobs:
           f=$(ls artifacts/*/SonicDnaTransplant-*-Windows-Setup.exe | head -1)
           v=$(basename "$f" -Windows-Setup.exe); v="${v#SonicDnaTransplant-}"
           echo "VER=$v" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          repository: atij666studio/sonic-dna-transplant
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          persist-credentials: false
+          path: src
+      - name: User manual (PDF)
+        run: |
+          pip install markdown
+          python3 src/tools/make_manual.py "src/docs/Sonic-DNA-Transplant-Manual.md" --title "Sonic DNA Transplant User Manual" --pdf "$PWD/manual.pdf" --accent "#7a52c7" --ink "#34303d"
+          PDF=manual.pdf
+          mkdir -p artifacts/manual
+          cp "$PDF" "artifacts/manual/SonicDnaTransplant-${VER}-User-Manual.pdf"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VER }}
